@@ -554,12 +554,12 @@ def main():
     
     # Группа флагов выбора сервера (взаимоисключающие)
     server_group = parser.add_mutually_exclusive_group()
-    server_group.add_argument("-d", action="store_true", help="Use system DNS server (from system configuration; same as no flag)")
-    server_group.add_argument("-s", action="store_true", help="Use default DoT server (tls://1.1.1.1)")
-    server_group.add_argument("-m", action="store_true", help="Use MSC DoH server (https://msc.ogne.top:443/dns-query)")
-    server_group.add_argument("-y", action="store_true", help="Use Yandex DoH server (https://common.dot.dns.yandex.net/dns-query)")
-    server_group.add_argument("-u", action="store_true", help="Use US DoH server (https://us.ogne.top:8443/dns-query)")
-    server_group.add_argument("-co", action="store_true", help="Use CO DoH server (https://co1.ogne.top:8443/dns-query)")
+    server_group.add_argument("-s", action="store_true", help="Use system DNS server (from system configuration; same as no flag)")
+    server_group.add_argument("-d", action="store_true", help="Use default DoT server (tls://1.1.1.1)")
+    server_group.add_argument("-msc", action="store_true", help="Use MSC DoH server (https://msc.ogne.top:8443/dns-query)")
+    server_group.add_argument("-ya", action="store_true", help="Use Yandex DoH server (https://common.dot.dns.yandex.net/dns-query)")
+    server_group.add_argument("-us", action="store_true", help="Use US DoH server (https://us.ogne.top:8443/dns-query)")
+    server_group.add_argument("-co1", action="store_true", help="Use CO DoH server (https://co1.ogne.top:8443/dns-query)")
 
     # Позиционные аргументы (домен, либо сервер + домен)
     parser.add_argument(
@@ -572,21 +572,21 @@ def main():
     args = parser.parse_args()
 
     # Определение сервера.
-    # None = сервер явно не задан => берём системный (это же делает флаг -d).
+    # None = сервер явно не задан => берём системный (это же делает флаг -s).
     server_raw = None
 
-    if args.d:
+    if args.s:
         server_raw = None
-    elif args.s:
-        # Для -s явно используем tls://1.1.1.1
+    elif args.d:
+        # Для -d явно используем tls://1.1.1.1
         server_raw = "tls://1.1.1.1"
-    elif args.m:
-        server_raw = "https://msc.ogne.top:443/dns-query"
-    elif args.y:
+    elif args.msc:
+        server_raw = "https://msc.ogne.top:8443/dns-query"
+    elif args.ya:
         server_raw = "https://common.dot.dns.yandex.net/dns-query"
-    elif args.u:
+    elif args.us:
         server_raw = "https://us.ogne.top:8443/dns-query"
-    elif args.co:
+    elif args.co1:
         server_raw = "https://co1.ogne.top:8443/dns-query"
 
     # Разбор позиционных аргументов
@@ -595,7 +595,7 @@ def main():
     #   1 аргумент -> это домен (сервер = default)
     #   2 аргумента -> 1-й сервер, 2-й домен (старое поведение)
     
-    has_flag = args.d or args.s or args.m or args.y or args.u or args.co
+    has_flag = args.d or args.s or args.msc or args.ya or args.us or args.co1
     positional = args.args
 
     if has_flag:
